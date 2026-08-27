@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intelligent Irrigation Expert System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="leaf">&#127807;</span>
+      <div>
+        <h1>Intelligent Irrigation Expert System</h1>
+        <p>Rule-based drought detection &amp; irrigation decisions &mdash; forward-chaining inference, no ML.</p>
+      </div>
+    </div>
+    <button id="rules-toggle" class="btn btn-ghost">View Knowledge Base</button>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Input -->
+    <section class="panel input-panel">
+      <h2>1. Scenario Facts</h2>
+
+      <div class="field">
+        <label for="scenario-select">Quick-load a demo scenario</label>
+        <select id="scenario-select">
+          <option value="">-- choose a built-in scenario --</option>
+        </select>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" data-mode="categorical">Categorical facts</button>
+        <button type="button" class="mode-btn" data-mode="raw">Raw sensor readings</button>
+      </div>
+
+      <form id="fact-form">
+        <div id="categorical-fields" class="fields-group">
+          <div class="field">
+            <label for="moisture_level">Moisture level</label>
+            <select id="moisture_level" name="moisture_level">
+              <option value="">unknown</option>
+              <option>low</option><option>medium</option><option>high</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="temperature">Temperature</label>
+            <select id="temperature" name="temperature">
+              <option value="">unknown</option>
+              <option>low</option><option>moderate</option><option>high</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="humidity">Humidity</label>
+            <select id="humidity" name="humidity">
+              <option value="">unknown</option>
+              <option>low</option><option>moderate</option><option>high</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="raw-fields" class="fields-group hidden">
+          <p class="hint">Raw values are run through the preprocessing / discretization step before the rules see them.</p>
+          <div class="field">
+            <label for="moisture_pct">Soil moisture (%)</label>
+            <input type="number" id="moisture_pct" name="moisture_pct" min="0" max="100" placeholder="e.g. 12" />
+          </div>
+          <div class="field">
+            <label for="temperature_c">Temperature (&deg;C)</label>
+            <input type="number" id="temperature_c" name="temperature_c" placeholder="e.g. 34" />
+          </div>
+          <div class="field">
+            <label for="humidity_pct">Humidity (%)</label>
+            <input type="number" id="humidity_pct" name="humidity_pct" min="0" max="100" placeholder="e.g. 18" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="soil_type">Soil type</label>
+          <select id="soil_type" name="soil_type">
+            <option value="">unknown</option>
+            <option>sandy</option><option>loamy</option><option>clay</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="crop_stage">Crop stage</label>
+          <select id="crop_stage" name="crop_stage">
+            <option value="">unknown</option>
+            <option>seedling</option><option>vegetative</option><option>flowering</option><option>maturity</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rain_forecast">Rain forecast</label>
+          <select id="rain_forecast" name="rain_forecast">
+            <option value="">unknown</option>
+            <option value="yes">yes</option><option value="no">no</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="recent_rainfall">Recent rainfall</label>
+          <select id="recent_rainfall" name="recent_rainfall">
+            <option value="">unknown</option>
+            <option value="yes">yes</option><option value="no">no</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="days_since_last_irrigation">Days since last irrigation</label>
+          <input type="number" id="days_since_last_irrigation" name="days_since_last_irrigation" min="0" placeholder="e.g. 6" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Run Inference</button>
+          <button type="button" id="reset-btn" class="btn btn-ghost">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: Results -->
+    <section class="panel results-panel">
+      <h2>2. Decision &amp; Explanation</h2>
+      <div id="empty-state" class="empty-state">
+        Load a scenario or enter facts, then run inference to see the decision and the rule chain that produced it.
+      </div>
+
+      <div id="results" class="hidden">
+        <div class="decision-card">
+          <div class="decision-stat">
+            <span class="stat-label">Drought risk</span>
+            <span id="stat-drought" class="stat-value badge">&mdash;</span>
+          </div>
+          <div class="decision-stat">
+            <span class="stat-label">Irrigation urgency</span>
+            <span id="stat-urgency" class="stat-value badge">&mdash;</span>
+          </div>
+          <div class="decision-stat decision-stat-main">
+            <span class="stat-label">Irrigation action</span>
+            <span id="stat-action" class="stat-value badge badge-lg">&mdash;</span>
+          </div>
+        </div>
+
+        <div id="alerts" class="alerts hidden"></div>
+
+        <h3>Explanation</h3>
+        <p id="narrative" class="narrative"></p>
+
+        <h3>Rule chain</h3>
+        <ol id="chain" class="chain"></ol>
+
+        <details class="full-trace">
+          <summary>Full trace (including matched-but-blocked / already-true rules)</summary>
+          <table id="trace-table">
+            <thead>
+              <tr><th>Rule</th><th>Tier</th><th>Status</th><th>Rule text</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Knowledge base drawer -->
+  <div id="rules-drawer" class="drawer hidden">
+    <div class="drawer-header">
+      <h2>Knowledge Base (rules.json)</h2>
+      <button id="rules-close" class="btn btn-ghost">&times; Close</button>
+    </div>
+    <div id="rules-list" class="rules-list"></div>
+  </div>
+  <div id="drawer-overlay" class="drawer-overlay hidden"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

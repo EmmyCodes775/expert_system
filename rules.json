@@ -1,0 +1,281 @@
+{
+  "_comment": "Knowledge base for the Intelligent Irrigation Expert System. Pure IF-THEN rules, no code. Swap this file for a different crop/domain without touching the inference engine. 'priority' doubles as the tier number; the engine treats it as an opaque integer used only for conflict resolution (higher wins) and has no notion of 'tiers' itself.",
+  "rules": [
+    {
+      "id": "R1",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "moisture_level", "op": "==", "value": "low"},
+        {"fact": "rain_forecast", "op": "==", "value": "no"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "high"},
+      "description": "IF moisture_level=low AND rain_forecast=no THEN drought_risk=high"
+    },
+    {
+      "id": "R2",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "moisture_level", "op": "==", "value": "low"},
+        {"fact": "rain_forecast", "op": "==", "value": "yes"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "medium"},
+      "description": "IF moisture_level=low AND rain_forecast=yes THEN drought_risk=medium"
+    },
+    {
+      "id": "R3",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "moisture_level", "op": "==", "value": "medium"},
+        {"fact": "temperature", "op": "==", "value": "high"},
+        {"fact": "rain_forecast", "op": "==", "value": "no"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "medium"},
+      "description": "IF moisture_level=medium AND temperature=high AND rain_forecast=no THEN drought_risk=medium"
+    },
+    {
+      "id": "R4",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "moisture_level", "op": "==", "value": "medium"},
+        {"fact": "humidity", "op": "==", "value": "low"},
+        {"fact": "days_since_last_irrigation", "op": ">", "value": 3}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "medium"},
+      "description": "IF moisture_level=medium AND humidity=low AND days_since_last_irrigation>3 THEN drought_risk=medium"
+    },
+    {
+      "id": "R5",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "moisture_level", "op": "==", "value": "high"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "low"},
+      "description": "IF moisture_level=high THEN drought_risk=low"
+    },
+    {
+      "id": "R6",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "recent_rainfall", "op": "==", "value": "yes"},
+        {"fact": "moisture_level", "op": "!=", "value": "low"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "low"},
+      "description": "IF recent_rainfall=yes AND moisture_level!=low THEN drought_risk=low"
+    },
+    {
+      "id": "R7",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "soil_type", "op": "==", "value": "sandy"},
+        {"fact": "moisture_level", "op": "==", "value": "medium"},
+        {"fact": "temperature", "op": "==", "value": "high"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "high"},
+      "description": "IF soil_type=sandy AND moisture_level=medium AND temperature=high THEN drought_risk=high"
+    },
+    {
+      "id": "R8",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "soil_type", "op": "==", "value": "clay"},
+        {"fact": "moisture_level", "op": "==", "value": "low"},
+        {"fact": "recent_rainfall", "op": "==", "value": "yes"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "medium"},
+      "description": "IF soil_type=clay AND moisture_level=low AND recent_rainfall=yes THEN drought_risk=medium"
+    },
+    {
+      "id": "R9",
+      "tier": 1,
+      "priority": 1,
+      "conditions": [
+        {"fact": "temperature", "op": "==", "value": "high"},
+        {"fact": "humidity", "op": "==", "value": "low"},
+        {"fact": "rain_forecast", "op": "==", "value": "no"}
+      ],
+      "conclusion": {"fact": "drought_risk", "value": "high"},
+      "description": "IF temperature=high AND humidity=low AND rain_forecast=no THEN drought_risk=high"
+    },
+    {
+      "id": "R10",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "high"},
+        {"fact": "crop_stage", "op": "==", "value": "flowering"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "critical"},
+      "description": "IF drought_risk=high AND crop_stage=flowering THEN irrigation_urgency=critical"
+    },
+    {
+      "id": "R11",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "high"},
+        {"fact": "crop_stage", "op": "==", "value": "seedling"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "critical"},
+      "description": "IF drought_risk=high AND crop_stage=seedling THEN irrigation_urgency=critical"
+    },
+    {
+      "id": "R12",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "high"},
+        {"fact": "crop_stage", "op": "==", "value": "maturity"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "moderate"},
+      "description": "IF drought_risk=high AND crop_stage=maturity THEN irrigation_urgency=moderate"
+    },
+    {
+      "id": "R13",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "medium"},
+        {"fact": "crop_stage", "op": "==", "value": "flowering"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "moderate"},
+      "description": "IF drought_risk=medium AND crop_stage=flowering THEN irrigation_urgency=moderate"
+    },
+    {
+      "id": "R14",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "medium"},
+        {"fact": "crop_stage", "op": "!=", "value": "flowering"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "low"},
+      "description": "IF drought_risk=medium AND crop_stage!=flowering THEN irrigation_urgency=low"
+    },
+    {
+      "id": "R15",
+      "tier": 2,
+      "priority": 2,
+      "conditions": [
+        {"fact": "drought_risk", "op": "==", "value": "low"}
+      ],
+      "conclusion": {"fact": "irrigation_urgency", "value": "none"},
+      "description": "IF drought_risk=low THEN irrigation_urgency=none"
+    },
+    {
+      "id": "R16",
+      "tier": 3,
+      "priority": 3,
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "critical"},
+        {"fact": "soil_type", "op": "==", "value": "sandy"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "full_cycle_split"},
+      "description": "IF irrigation_urgency=critical AND soil_type=sandy THEN irrigation_action=full_cycle_split"
+    },
+    {
+      "id": "R17",
+      "tier": 3,
+      "priority": 3,
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "critical"},
+        {"fact": "soil_type", "op": "!=", "value": "sandy"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "full_cycle"},
+      "description": "IF irrigation_urgency=critical AND soil_type!=sandy THEN irrigation_action=full_cycle"
+    },
+    {
+      "id": "R18",
+      "tier": 3,
+      "priority": 3,
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "moderate"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "partial_cycle"},
+      "description": "IF irrigation_urgency=moderate THEN irrigation_action=partial_cycle"
+    },
+    {
+      "id": "R19",
+      "tier": 3,
+      "priority": 3,
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "low"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "light_cycle"},
+      "description": "IF irrigation_urgency=low THEN irrigation_action=light_cycle"
+    },
+    {
+      "id": "R20",
+      "tier": 3,
+      "priority": 3,
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "none"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "skip"},
+      "description": "IF irrigation_urgency=none THEN irrigation_action=skip"
+    },
+    {
+      "id": "R21",
+      "tier": 4,
+      "priority": 4,
+      "conditions": [
+        {"fact": "recent_rainfall", "op": "==", "value": "yes"},
+        {"fact": "days_since_last_irrigation", "op": "<", "value": 1}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "skip"},
+      "description": "IF recent_rainfall=yes AND days_since_last_irrigation<1 THEN irrigation_action=skip"
+    },
+    {
+      "id": "R22",
+      "tier": 4,
+      "priority": 4,
+      "conditions": [
+        {"fact": "rain_forecast", "op": "==", "value": "yes"},
+        {"fact": "irrigation_urgency", "op": "==", "value": "low"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "skip"},
+      "description": "IF rain_forecast=yes AND irrigation_urgency=low THEN irrigation_action=skip"
+    },
+    {
+      "id": "R23",
+      "tier": 4,
+      "priority": 4,
+      "conditions": [
+        {"fact": "soil_type", "op": "==", "value": "clay"},
+        {"fact": "irrigation_action", "op": "==", "value": "full_cycle"}
+      ],
+      "conclusion": {"fact": "irrigation_action", "value": "full_cycle_split"},
+      "description": "IF soil_type=clay AND irrigation_action=full_cycle THEN irrigation_action=full_cycle_split"
+    },
+    {
+      "id": "R24",
+      "tier": 5,
+      "priority": 5,
+      "mode": "append",
+      "conditions": [
+        {"fact": "irrigation_action", "op": "in", "value": ["full_cycle", "full_cycle_split"]}
+      ],
+      "conclusion": {"fact": "log_alert", "value": "High water use — check reservoir/tank level"},
+      "description": "IF irrigation_action IN [full_cycle, full_cycle_split] THEN log_alert='High water use — check reservoir/tank level'"
+    },
+    {
+      "id": "R25",
+      "tier": 5,
+      "priority": 5,
+      "mode": "append",
+      "conditions": [
+        {"fact": "irrigation_urgency", "op": "==", "value": "critical"},
+        {"fact": "days_since_last_irrigation", "op": ">", "value": 5}
+      ],
+      "conclusion": {"fact": "log_alert", "value": "Prolonged stress detected — consider manual inspection"},
+      "description": "IF irrigation_urgency=critical AND days_since_last_irrigation>5 THEN log_alert='Prolonged stress detected — consider manual inspection'"
+    }
+  ]
+}
